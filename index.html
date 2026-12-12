@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>IQVEDA INDIA - Smart Institute App</title>
   <meta name="theme-color" content="#0f172a" />
-  <!-- QR Generator & QR Scanner Libraries -->
+  <link rel="manifest" href="manifest.json" />
+  <!-- PDF, QR Generator & QR Scanner Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -85,7 +86,7 @@
       text-align: center; margin-top: 15px; border: 2px solid var(--primary);
     }
     #qrcode { display: flex; justify-content: center; margin: 12px 0; }
-    .receipt-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px dashed #cbd5e1; }
+    .receipt-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #cbd5e1; }
 
     /* Bottom Navigation */
     nav {
@@ -116,7 +117,7 @@
   <header>
     <div>
       <h1 id="brandTitle">IQVEDA INDIA</h1>
-      <p id="brandSub">Smart Training Management System</p>
+      <p id="brandSub">Tribeni • Bansberia • Kalyani</p>
     </div>
     <div>
       <button class="icon-btn" onclick="loadAllData()" title="Refresh">🔄</button>
@@ -260,7 +261,6 @@
   </nav>
 
   <script>
-    // আপনার Google Apps Script Web App URL
     const API_URL = "https://script.google.com/macros/s/AKfycbwFgs3Ie2w1QjF_uFgyMtfTSxz-kRuCpqzuBln_YM-GTT_jmsViqArteVJOQ89ccjs_/exec";
     
     let studentsData = [];
@@ -268,7 +268,11 @@
     let attendanceData = [];
     let html5QrCode = null;
 
-    // ব্র্যান্ডিং লোড করা
+    function getStuId(s) { return s["Student ID"] || s.Student_ID || s.studentId || ""; }
+    function getStuName(s) { return s.NAME || s.Name || s.name || ""; }
+    function getStuCourse(s) { return s.COURSE || s.Course || s.course || "General"; }
+    function getStuFee(s) { return Number(s.Monthly_Fee || s["Monthly Fee"] || s.Fee || 400); }
+
     function loadBranding() {
       const name = localStorage.getItem("brandName") || "IQVEDA INDIA";
       const sub = localStorage.getItem("brandSub") || "Tribeni • Bansberia • Kalyani";
@@ -293,7 +297,6 @@
       closeSettings();
     }
 
-    // ট্যাব পরিবর্তন
     function switchTab(tab, btn) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
@@ -304,7 +307,6 @@
 
     function showLoader(show) { document.getElementById("loader").style.display = show ? "flex" : "none"; }
 
-    // Google Sheet থেকে সব ডেটা লোড করা
     async function loadAllData() {
       showLoader(true);
       try {
@@ -324,58 +326,56 @@
     }
 
     function renderUI() {
-      // ড্যাশবোর্ড স্ট্যাটস
       document.getElementById("statStudents").innerText = studentsData.length;
-      const totalCollected = feesData.reduce((sum, item) => sum + (Number(item.Total_Paid) || 0), 0);
+      const totalCollected = feesData.reduce((sum, item) => sum + (Number(item.Total_Paid || item["Total Paid"]) || 0), 0);
       document.getElementById("statFees").innerText = "₹" + totalCollected;
 
-      // ড্রপডাউন আপডেট
       const qrSel = document.getElementById("qrStudentSelect");
       const feeSel = document.getElementById("feeStudentSelect");
       qrSel.innerHTML = `<option value="">-- স্টুডেন্ট বেছে নিন --</option>`;
       feeSel.innerHTML = `<option value="">-- স্টুডেন্ট বেছে নিন --</option>`;
 
       studentsData.forEach(s => {
-        const id = s["Student ID"] || s.Student_ID;
-        const name = s.NAME || s.Name;
-        const opt = `<option value="${id}">${id} - ${name} (${s.COURSE})</option>`;
+        const id = getStuId(s);
+        const name = getStuName(s);
+        const course = getStuCourse(s);
+        const opt = `<option value="${id}">${id} - ${name} (${course})</option>`;
         qrSel.innerHTML += opt;
         feeSel.innerHTML += opt;
       });
 
-      // বকেয়া ফি তালিকা (বর্তমান মাসের)
       const currentMonth = document.getElementById("feeMonth").value;
-      const paidIds = feesData.filter(f => f.Month === currentMonth).map(f => f.Student_ID);
-      const dueStudents = studentsData.filter(s => !paidIds.includes(s["Student ID"] || s.Student_ID));
+      const paidIds = feesData.filter(f => f.Month === currentMonth).map(f => f.Student_ID || f["Student ID"]);
+      const dueStudents = studentsData.filter(s => !paidIds.includes(getStuId(s)));
 
       const dueDiv = document.getElementById("dueList");
       if (dueStudents.length === 0) {
         dueDiv.innerHTML = `<p style="color:var(--success); font-size:13px;">✅ সবার এই মাসের ফি পরিশোধ হয়ে গেছে!</p>`;
       } else {
         dueDiv.innerHTML = dueStudents.map(s => {
-          const id = s["Student ID"] || s.Student_ID;
-          const name = s.NAME || s.Name;
-          const phone = String(s.PHONE || "").replace(/\D/g, "");
-          const fee = s.Monthly_Fee || 400;
+          const id = getStuId(s);
+          const name = getStuName(s);
+          const course = getStuCourse(s);
+          const phone = String(s.PHONE || s.Phone || "").replace(/\D/g, "");
+          const fee = getStuFee(s);
           const brand = document.getElementById("brandTitle").innerText;
           const msg = encodeURIComponent(`নমস্কার, ${brand} থেকে জানানো হচ্ছে যে ${name} (ID: ${id})-এর ${currentMonth} মাসের ফি ₹${fee} বকেয়া আছে। অনুগ্রহ করে দ্রুত পরিশোধ করুন।`);
           return `
             <div class="list-item">
               <div>
                 <strong>${name}</strong> <span class="badge">${id}</span><br>
-                <small style="color:var(--muted);">${s.COURSE} • বকেয়া: ₹${fee}</small>
+                <small style="color:var(--muted);">${course} • বকেয়া: ₹${fee}</small>
               </div>
               ${phone ? `<a href="https://wa.me/91${phone}?text=${msg}" target="_blank" class="btn btn-success btn-sm" style="text-decoration:none;">📲 Reminder</a>` : `<span style="font-size:11px;color:var(--danger);">No Phone</span>`}
             </div>`;
         }).join("");
       }
 
-      // সাম্প্রতিক হাজিরা
       const attDiv = document.getElementById("recentAtt");
       const last5 = attendanceData.slice(-5).reverse();
       attDiv.innerHTML = last5.length ? last5.map(a => `
         <div class="list-item">
-          <div><strong>${a.Name}</strong> (${a.Student_ID})</div>
+          <div><strong>${a.Name || a.NAME}</strong> (${a.Student_ID || a["Student ID"]})</div>
           <span class="badge">${a.Date} • ${a.Time}</span>
         </div>`).join("") : `<p style="color:var(--muted); font-size:13px;">এখনো কোনো হাজিরা নেই</p>`;
     }
@@ -415,15 +415,15 @@
       const container = document.getElementById("idCardContainer");
       if (!id) { container.innerHTML = ""; return; }
 
-      const stu = studentsData.find(s => (s["Student ID"] || s.Student_ID) === id);
+      const stu = studentsData.find(s => getStuId(s) === id);
       const brand = document.getElementById("brandTitle").innerText;
       container.innerHTML = `
         <div class="id-card-box" id="printableCard">
           <h3 style="color:var(--primary); margin-bottom:2px;">${brand}</h3>
           <p style="font-size:11px; color:#64748b;">STUDENT IDENTITY CARD</p>
           <div id="qrcode"></div>
-          <h2 style="font-size:18px; margin:4px 0;">${stu.NAME}</h2>
-          <p style="font-size:13px; font-weight:bold;">ID: ${id} | Course: ${stu.COURSE}</p>
+          <h2 style="font-size:18px; margin:4px 0;">${getStuName(stu)}</h2>
+          <p style="font-size:13px; font-weight:bold;">ID: ${id} | Course: ${getStuCourse(stu)}</p>
           <p style="font-size:12px; color:#475569; margin-top:4px;">Referral Code: <strong>${stu.Referral_Code || 'N/A'}</strong></p>
         </div>
         <button class="btn btn-warning" onclick="window.print()">🖨️ ID কার্ড প্রিন্ট / PDF সেভ</button>
@@ -433,150 +433,4 @@
 
     // ৩. QR ক্যামেরা স্ক্যানার
     function startScanner() {
-      document.getElementById("startScanBtn").style.display = "none";
-      document.getElementById("stopScanBtn").style.display = "block";
-      html5QrCode = new Html5Qrcode("reader");
-      html5QrCode.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-          stopScanner();
-          submitAttendance(decodedText.trim());
-        }
-      ).catch(err => {
-        alert("ক্যামেরা চালু করা যায়নি! ব্রাউজারে ক্যামেরা পারমিশন দিন।");
-        stopScanner();
-      });
-    }
-
-    function stopScanner() {
-      if (html5QrCode) {
-        html5QrCode.stop().catch(() => {});
-        html5QrCode = null;
-      }
-      document.getElementById("startScanBtn").style.display = "block";
-      document.getElementById("stopScanBtn").style.display = "none";
-    }
-
-    async function submitAttendance(studentId) {
-      if (!studentId) return alert("Student ID দিন!");
-      showLoader(true);
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "markAttendance", studentId: studentId.toUpperCase() })
-        }).then(r => r.json());
-
-        if (res.status === "success") {
-          // ভয়েস অ্যালার্ট (Web Speech API)
-          if ('speechSynthesis' in window) {
-            const utter = new SpeechSynthesisUtterance(`Attendance marked for ${res.name}`);
-            window.speechSynthesis.speak(utter);
-          }
-          alert(`✅ হাজিরা সফল!\nনাম: ${res.name}\nসময়: ${res.time}`);
-          await loadAllData();
-        } else {
-          alert("❌ " + res.message);
-        }
-      } catch (e) { alert("হাজিরা সেভ করতে সমস্যা হয়েছে!"); }
-      showLoader(false);
-    }
-
-    // ৪. ফি জমা ও ডিজিটাল রসিদ
-    function fillStudentFee() {
-      const id = document.getElementById("feeStudentSelect").value;
-      const stu = studentsData.find(s => (s["Student ID"] || s.Student_ID) === id);
-      if (stu) {
-        document.getElementById("feeAmount").value = stu.Monthly_Fee || 400;
-        const bonus = Number(stu.Discount_Balance) || 0;
-        document.getElementById("availBonus").innerText = bonus > 0 ? `(উপলব্ধ বোনাস: ₹${bonus})` : "";
-        document.getElementById("feeDiscount").value = bonus;
-      }
-    }
-
-    async function collectFee() {
-      const studentId = document.getElementById("feeStudentSelect").value;
-      if (!studentId) return alert("আগে স্টুডেন্ট সিলেক্ট করুন!");
-      const stu = studentsData.find(s => (s["Student ID"] || s.Student_ID) === studentId);
-      const month = document.getElementById("feeMonth").value;
-      const amount = document.getElementById("feeAmount").value;
-      const lateFine = document.getElementById("feeFine").value;
-      const discount = document.getElementById("feeDiscount").value;
-
-      showLoader(true);
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "addFee", studentId, name: stu.NAME, month, amount, lateFine, discount })
-        }).then(r => r.json());
-
-        if (res.status === "success") {
-          const brand = document.getElementById("brandTitle").innerText;
-          const phone = String(stu.PHONE || "").replace(/\D/g, "");
-          const waMsg = encodeURIComponent(`✅ *FEE RECEIPT - ${brand}*\nReceipt No: ${res.receiptNo}\nDate: ${res.date}\nStudent: ${stu.NAME} (${studentId})\nMonth: ${month}\nPaid Amount: ₹${res.totalPaid}\nধন্যবাদ!`);
-
-          document.getElementById("receiptPreview").innerHTML = `
-            <div class="receipt-box">
-              <h3 style="color:var(--primary);">${brand}</h3>
-              <p style="font-size:11px; color:#64748b; margin-bottom:10px;">DIGITAL FEE RECEIPT</p>
-           <div id="receiptCard" style="background:#ffffff; color:#0f172a; padding:20px; border-radius:12px;">
-  <h2 style="text-align:center; color:#0284c7; margin-bottom:4px;">IQVEDA INDIA</h2>
-  <p style="text-align:center; font-size:12px; color:#64748b; margin-bottom:16px;">DIGITAL FEE RECEIPT</p>
-  <div class="receipt-row"><span>Receipt No:</span><strong>${recNo}</strong></div>
-  <div class="receipt-row"><span>Date:</span><strong>${today}</strong></div>
-  <div class="receipt-row"><span>Student:</span><strong>${stName} (${stId})</strong></div>
-  <div class="receipt-row"><span>Month:</span><strong>${month}</strong></div>
-  <div class="receipt-row"><span>Course Fee:</span><strong>₹${fee}</strong></div>
-  <div class="receipt-row"><span>Late Fine:</span><strong>+ ₹${fine}</strong></div>
-  <div class="receipt-row"><span>Referral Discount:</span><strong>- ₹${disc}</strong></div>
-  <hr style="margin:12px 0; border:0; border-top:1px dashed #cbd5e1;" />
-  <div class="receipt-row" style="font-size:18px; color:#10b981;">
-    <strong>Total Paid:</strong><strong>₹${total}</strong>
-  </div>
-</div>
-<button onclick="shareReceiptPDF('${recNo}', '${stName}')" style="width:100%; margin-top:14px; padding:12px; background:#10b981; color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer;">
-  📄 PDF বিল শেয়ার / ডাউনলোড করুন
-</button>
-      </div>
-          `;
-          await loadAllData();
-        }
-      } catch (e) { alert("ফি জমা করতে সমস্যা হয়েছে!"); }
-      showLoader(false);
-    }
-
-    // অ্যাপ চালু হলে লোড হবে
-    loadBranding();
-    loadAllData();
-  async function shareReceiptPDF(recNo, stName) {
-  const element = document.getElementById('receiptCard');
-  const fileName = `${recNo}_${stName.replace(/\s+/g, '_')}.pdf`;
-  const opt = {
-    margin: 10,
-    filename: fileName,
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2 },
-    jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' }
-  };
-
-  try {
-    const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
-    const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        files: [file],
-        title: 'IQVEDA INDIA Fee Receipt',
-        text: `Fee Receipt (${recNo}) for ${stName}`
-      });
-    } else {
-      html2pdf().set(opt).from(element).save();
-    }
-  } catch (err) {
-    html2pdf().set(opt).from(element).save();
-  }
-  }
-  </script>
-<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }</script>
-  </body>
-</html>
+      document.getElementById("startScanBtn").style.dis
