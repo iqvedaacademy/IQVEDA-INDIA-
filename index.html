@@ -6,6 +6,7 @@
   <title>IQVEDA INDIA - Smart Institute App</title>
   <meta name="theme-color" content="#0f172a" />
   <!-- QR Generator & QR Scanner Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
@@ -518,18 +519,25 @@
             <div class="receipt-box">
               <h3 style="color:var(--primary);">${brand}</h3>
               <p style="font-size:11px; color:#64748b; margin-bottom:10px;">DIGITAL FEE RECEIPT</p>
-              <div class="receipt-row"><span>Receipt No:</span><strong>${res.receiptNo}</strong></div>
-              <div class="receipt-row"><span>Date:</span><span>${res.date}</span></div>
-              <div class="receipt-row"><span>Student:</span><strong>${stu.NAME} (${studentId})</strong></div>
-              <div class="receipt-row"><span>Month:</span><span>${month}</span></div>
-              <div class="receipt-row"><span>Course Fee:</span><span>₹${amount}</span></div>
-              <div class="receipt-row"><span>Late Fine:</span><span>+ ₹${lateFine}</span></div>
-              <div class="receipt-row"><span>Referral Discount:</span><span>- ₹${discount}</span></div>
-              <div class="receipt-row" style="font-size:16px; color:var(--success); border:none; margin-top:6px;">
-                <strong>Total Paid:</strong><strong>₹${res.totalPaid}</strong>
-              </div>
-              <a href="https://wa.me/91${phone}?text=${waMsg}" target="_blank" class="btn btn-success" style="display:block; text-decoration:none; margin-top:12px;">📲 WhatsApp-এ রসিদ পাঠান</a>
-            </div>
+           <div id="receiptCard" style="background:#ffffff; color:#0f172a; padding:20px; border-radius:12px;">
+  <h2 style="text-align:center; color:#0284c7; margin-bottom:4px;">IQVEDA INDIA</h2>
+  <p style="text-align:center; font-size:12px; color:#64748b; margin-bottom:16px;">DIGITAL FEE RECEIPT</p>
+  <div class="receipt-row"><span>Receipt No:</span><strong>${recNo}</strong></div>
+  <div class="receipt-row"><span>Date:</span><strong>${today}</strong></div>
+  <div class="receipt-row"><span>Student:</span><strong>${stName} (${stId})</strong></div>
+  <div class="receipt-row"><span>Month:</span><strong>${month}</strong></div>
+  <div class="receipt-row"><span>Course Fee:</span><strong>₹${fee}</strong></div>
+  <div class="receipt-row"><span>Late Fine:</span><strong>+ ₹${fine}</strong></div>
+  <div class="receipt-row"><span>Referral Discount:</span><strong>- ₹${disc}</strong></div>
+  <hr style="margin:12px 0; border:0; border-top:1px dashed #cbd5e1;" />
+  <div class="receipt-row" style="font-size:18px; color:#10b981;">
+    <strong>Total Paid:</strong><strong>₹${total}</strong>
+  </div>
+</div>
+<button onclick="shareReceiptPDF('${recNo}', '${stName}')" style="width:100%; margin-top:14px; padding:12px; background:#10b981; color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer;">
+  📄 PDF বিল শেয়ার / ডাউনলোড করুন
+</button>
+      </div>
           `;
           await loadAllData();
         }
@@ -540,6 +548,34 @@
     // অ্যাপ চালু হলে লোড হবে
     loadBranding();
     loadAllData();
+  async function shareReceiptPDF(recNo, stName) {
+  const element = document.getElementById('receiptCard');
+  const fileName = `${recNo}_${stName.replace(/\s+/g, '_')}.pdf`;
+  const opt = {
+    margin: 10,
+    filename: fileName,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' }
+  };
+
+  try {
+    const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
+    const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'IQVEDA INDIA Fee Receipt',
+        text: `Fee Receipt (${recNo}) for ${stName}`
+      });
+    } else {
+      html2pdf().set(opt).from(element).save();
+    }
+  } catch (err) {
+    html2pdf().set(opt).from(element).save();
+  }
+  }
   </script>
 <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }</script>
   </body>
