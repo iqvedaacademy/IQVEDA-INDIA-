@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>IQVEDA INDIA - Smart Institute App</title>
   <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="manifest.json" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -543,4 +542,461 @@
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0,
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          currentStudentPhotoBase64 = compressedDataUrl;
+          preview.innerHTML = `<img src="${compressedDataUrl}" alt="Preview" />`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function loadAllData() {
+      showLoader(true);
+      try {
+        const [stuRes, feeRes, attRes] = await Promise.all([
+          fetch(`${API_URL}?action=getStudents`).then(r => r.json()),
+          fetch(`${API_URL}?action=getFees`).then(r => r.json()),
+          fetch(`${API_URL}?action=getAttendance`).then(r => r.json())
+        ]);
+        studentsData = normalizeList(stuRes);
+        feesData = normalizeList(feeRes);
+        attendanceData = normalizeList(attRes);
+        renderUI();
+      } catch (err) {
+        alert("ডেটা লোড করতে সমস্যা হয়েছে। Apps Script URL এবং ইন্টারনেট চেক করুন।");
+      }
+      showLoader(false);
+    }
+
+    function renderUI() {
+      document.getElementById("statStudents").innerText = studentsData.length;
+      const totalCollected = feesData.reduce((sum, item) => sum + (Number(item.Total_Paid || item["Total Paid"] || item.Amount) || 0), 0);
+      document.getElementById("statFees").innerText = "₹" + totalCollected;
+
+      const qrSel = document.getElementById("qrStudentSelect");
+      const feeSel = document.getElementById("feeStudentSelect");
+      const certSel = document.getElementById("certStudentSelect");
+
+      const prevQr = qrSel.value;
+      const prevFee = feeSel.value;
+      const prevCert = certSel.value;
+
+      const defaultOpt = `<option value="">-- স্টুডেন্ট বেছে নিন --</option>`;
+      qrSel.innerHTML = defaultOpt;
+      feeSel.innerHTML = defaultOpt;
+      certSel.innerHTML = defaultOpt;
+
+      studentsData.forEach(s => {
+        const id = getStuId(s);
+        const name = getStuName(s);
+        const course = getStuCourse(s);
+        if (!id) return;
+        const opt = `<option value="${id}">${id} - ${name} (${course})</option>`;
+        qrSel.innerHTML += opt;
+        feeSel.innerHTML += opt;
+        certSel.innerHTML += opt;
+      });
+
+      if (prevQr) qrSel.value = prevQr;
+      if (prevFee) {
+        feeSel.value = prevFee;
+        fillStudentFee();
+      }
+      if (prevCert) {
+        certSel.value = prevCert;
+        fillCertificateStudent();
+      }
+
+      const currentMonth = document.getElementById("feeMonth").value;
+      const paidIds = feesData
+        .filter(f => String(f.Month || "").trim() === currentMonth)
+        .map(f => String(f.Student_ID || f["Student ID"] || "").trim());
+
+      const dueStudents = studentsData.filter(s => getStuId(s) && !paidIds.includes(getStuId(s)));
+      const dueDiv = document.getElementById("dueList");
+
+      if (studentsData.length === 0) {
+        dueDiv.innerHTML = `<p style="color:var(--muted); font-size:13px;">এখনো কোনো স্টুডেন্ট যুক্ত করা হয়নি।</p>`;
+      } else if (dueStudents.length === 0) {
+        dueDiv.innerHTML = `<p style="color:var(--success); font-size:13px;">✅ সবার ${currentMonth} মাসের ফি পরিশোধ হয়ে গেছে!</p>`;
+      } else {
+        dueDiv.innerHTML = dueStudents.map(s => {
+          const id = getStuId(s);
+          const name = getStuName(s);
+          const course = getStuCourse(s);
+          const phone = getStuPhone(s);
+          const fee = getStuFee(s);
+          const brand = document.getElementById("brandTitle").innerText;
+          const msg = encodeURIComponent(`নমস্কার, ${brand} থেকে জানানো হচ্ছে যে ${name} (ID: ${id})-এর ${currentMonth} মাসের ফি ₹${fee} বকেয়া আছে। অনুগ্রহ করে দ্রুত পরিশোধ করুন।`);
+          return `
+            <div class="list-item">
+              <div>
+                <strong>${name}</strong> <span class="badge">${id}</span><br>
+                <small style="color:var(--muted);">${course} • বকেয়া: ₹${fee}</small>
+              </div>
+              ${phone
+                ? `<a href="https://wa.me/91${phone}?text=${msg}" target="_blank" class="btn btn-success btn-sm" style="text-decoration:none;">📲 Reminder</a>`
+                : `<span style="font-size:11px;color:var(--danger);">No Phone</span>`}
+            </div>`;
+        }).join("");
+      }
+
+      const attDiv = document.getElementById("recentAtt");
+      const last5 = attendanceData.slice(-5).reverse();
+      attDiv.innerHTML = last5.length ? last5.map(a => `
+        <div class="list-item">
+          <div>
+            <strong>${a.Name || a.NAME || "Student"}</strong> <span class="badge">${a.Student_ID || a["Student ID"] || ""}</span><br>
+            <small style="color:var(--muted);">${a.Status || "Present"}</small>
+          </div>
+          <span class="badge">${a.Date || ""} ${a.Time || ""}</span>
+        </div>`).join("") : `<p style="color:var(--muted); font-size:13px;">এখনো কোনো হাজিরা নেই</p>`;
+    }
+
+    async function registerStudent() {
+      const name = document.getElementById("stuName").value.trim();
+      const phone = document.getElementById("stuPhone").value.trim();
+      const course = document.getElementById("stuCourse").value;
+      const level = Number(document.getElementById("stuLevel").value) || 1;
+      const monthlyFee = Number(document.getElementById("stuFee").value) || 0;
+      const referredBy = document.getElementById("stuRef").value.trim();
+
+      if (!name || !phone) return alert("স্টুডেন্টের নাম এবং ফোন নম্বর অবশ্যই দিন!");
+
+      showLoader(true);
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "addStudent",
+            name: name,
+            phone: phone,
+            course: course,
+            level: level,
+            monthlyFee: monthlyFee,
+            referredBy: referredBy,
+            photoBase64: currentStudentPhotoBase64
+          })
+        });
+
+        alert("✅ ভর্তি তথ্য পাঠানো হয়েছে! ১-২ সেকেন্ড পর ডেটা রিফ্রেশ হবে।");
+        document.getElementById("stuName").value = "";
+        document.getElementById("stuPhone").value = "";
+        document.getElementById("stuRef").value = "";
+        document.getElementById("stuPhotoInput").value = "";
+        document.getElementById("stuPhotoPreview").innerHTML = "No Photo";
+        currentStudentPhotoBase64 = "";
+
+        setTimeout(() => {
+          loadAllData();
+        }, 1500);
+      } catch (e) {
+        alert("ভর্তি সেভ করতে সমস্যা হয়েছে!");
+      }
+      showLoader(false);
+    }
+
+    function generateIDCard() {
+      const id = document.getElementById("qrStudentSelect").value;
+      const container = document.getElementById("idCardContainer");
+      if (!id) { container.innerHTML = ""; return; }
+
+      const stu = studentsData.find(s => getStuId(s) === id);
+      if (!stu) return;
+
+      const brand = document.getElementById("brandTitle").innerText;
+      const photoUrl = getStuPhoto(stu);
+      const avatarHtml = photoUrl
+        ? `<img src="${photoUrl}" class="id-avatar" alt="Student Photo" onerror="this.style.display='none'" />`
+        : "";
+
+      container.innerHTML = `
+        <div class="id-card-box" id="printableCard">
+          <h3 style="color:var(--primary); margin-bottom:2px;">${brand}</h3>
+          <p style="font-size:11px; color:#64748b;">STUDENT IDENTITY CARD</p>
+          ${avatarHtml}
+          <div id="qrcode"></div>
+          <h2 style="font-size:18px; margin:4px 0;">${getStuName(stu)}</h2>
+          <p style="font-size:13px; font-weight:bold;">ID: ${id} | Course: ${getStuCourse(stu)}</p>
+          <p style="font-size:12px; color:#475569; margin-top:4px;">Referral Code: <strong>${stu.Referral_Code || "N/A"}</strong></p>
+        </div>
+        <button class="btn btn-warning" onclick="window.print()">🖨️ ID কার্ড প্রিন্ট / PDF সেভ</button>
+      `;
+      new QRCode(document.getElementById("qrcode"), { text: id, width: 130, height: 130 });
+    }
+
+    async function startScanner() {
+      if (isScanning) return;
+      document.getElementById("startScanBtn").style.display = "none";
+      document.getElementById("stopScanBtn").style.display = "block";
+      html5QrCode = new Html5Qrcode("reader");
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            await stopScanner();
+            await submitAttendance(decodedText.trim());
+          }
+        );
+        isScanning = true;
+      } catch (err) {
+        alert("ক্যামেরা চালু করা যায়নি। ম্যানুয়াল Student ID ব্যবহার করুন।");
+        document.getElementById("startScanBtn").style.display = "block";
+        document.getElementById("stopScanBtn").style.display = "none";
+      }
+    }
+
+    async function stopScanner() {
+      if (html5QrCode && isScanning) {
+        try { await html5QrCode.stop(); await html5QrCode.clear(); } catch (e) {}
+      }
+      isScanning = false;
+      document.getElementById("startScanBtn").style.display = "block";
+      document.getElementById("stopScanBtn").style.display = "none";
+    }
+
+    async function submitAttendance(rawId) {
+      const stuId = String(rawId || "").trim();
+      if (!stuId) return alert("Student ID দিন!");
+
+      showLoader(true);
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "markAttendance",
+            studentId: stuId
+          })
+        });
+
+        alert(`✅ হাজিরা পাঠানো হয়েছে: ${stuId}`);
+        document.getElementById("manualId").value = "";
+
+        setTimeout(() => {
+          loadAllData();
+        }, 1500);
+      } catch (e) {
+        alert("হাজিরা সেভ করতে সমস্যা হয়েছে!");
+      }
+      showLoader(false);
+    }
+
+    function fillStudentFee() {
+      const id = document.getElementById("feeStudentSelect").value;
+      const stu = studentsData.find(s => getStuId(s) === id);
+      if (stu) {
+        document.getElementById("feeAmount").value = getStuFee(stu);
+        const bonus = getStuBonus(stu);
+        document.getElementById("availBonus").innerText = bonus > 0 ? `(Available Bonus: ₹${bonus})` : "";
+      } else {
+        document.getElementById("availBonus").innerText = "";
+      }
+    }
+
+    async function collectFee() {
+      const id = document.getElementById("feeStudentSelect").value;
+      if (!id) return alert("আগে একজন স্টুডেন্ট সিলেক্ট করুন!");
+
+      const stu = studentsData.find(s => getStuId(s) === id);
+      const name = stu ? getStuName(stu) : id;
+      const month = document.getElementById("feeMonth").value;
+      const amount = Number(document.getElementById("feeAmount").value) || 0;
+      const fine = Number(document.getElementById("feeFine").value) || 0;
+      const discount = Number(document.getElementById("feeDiscount").value) || 0;
+      const totalPaid = Math.max(0, amount + fine - discount);
+      const receiptNo = "REC-" + Math.floor(100000 + Math.random() * 900000);
+      const dateStr = new Date().toLocaleDateString("en-GB");
+      const brand = document.getElementById("brandTitle").innerText;
+
+      showLoader(true);
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "addFee",
+            studentId: id,
+            name: name,
+            month: month,
+            amount: amount,
+            lateFine: fine,
+            discount: discount
+          })
+        });
+
+        document.getElementById("receiptPreview").innerHTML = `
+          <div class="receipt-box" id="printableReceipt">
+            <h3 style="color:#0284c7;">${brand}</h3>
+            <p style="font-size:11px; color:#64748b; margin-bottom:10px;">DIGITAL FEE RECEIPT</p>
+            <div class="receipt-row"><span>Receipt No</span><strong>${receiptNo}</strong></div>
+            <div class="receipt-row"><span>Date</span><span>${dateStr}</span></div>
+            <div class="receipt-row"><span>Student</span><strong>${name} (${id})</strong></div>
+            <div class="receipt-row"><span>Month</span><span>${month}</span></div>
+            <div class="receipt-row"><span>Course Fee</span><span>₹${amount}</span></div>
+            <div class="receipt-row"><span>Late Fine</span><span>₹${fine}</span></div>
+            <div class="receipt-row"><span>Discount</span><span>-₹${discount}</span></div>
+            <div class="receipt-row" style="border-bottom:none; font-size:15px; margin-top:6px;">
+              <strong>Total Paid</strong><strong style="color:#10b981;">₹${totalPaid}</strong>
+            </div>
+          </div>
+          <button class="btn btn-warning" onclick="downloadReceiptPDF('${receiptNo}')">📄 রসিদ PDF ডাউনলোড</button>
+          <button class="btn" onclick="printReceipt('${receiptNo}')">🖨️ Print / Save PDF</button>
+        `;
+
+        setTimeout(() => {
+          loadAllData();
+        }, 1500);
+      } catch (e) {
+        alert("ফি সেভ করতে সমস্যা হয়েছে!");
+      }
+      showLoader(false);
+    }
+
+    function fillCertificateStudent() {
+      const id = document.getElementById("certStudentSelect").value;
+      const stu = studentsData.find(s => getStuId(s) === id);
+      if (stu) {
+        document.getElementById("certCourseInput").value = getStuCourse(stu);
+        document.getElementById("certLevelInput").value = "Level " + getStuLevel(stu);
+      }
+    }
+
+    async function buildCertificate() {
+      const id = document.getElementById("certStudentSelect").value;
+      if (!id) return alert("আগে একজন স্টুডেন্ট সিলেক্ট করুন!");
+
+      const stu = studentsData.find(s => getStuId(s) === id);
+      const name = stu ? getStuName(stu) : id;
+      const course = document.getElementById("certCourseInput").value.trim() || "COURSE";
+      const level = document.getElementById("certLevelInput").value.trim() || "Level 1";
+      const grade = document.getElementById("certGradeInput").value.trim() || "A+";
+      const certNo = "CERT-" + Math.floor(100000 + Math.random() * 900000);
+      const issueDate = new Date().toLocaleDateString("en-GB");
+      const brand = document.getElementById("brandTitle").innerText;
+      const sub = document.getElementById("brandSub").innerText;
+
+      showLoader(true);
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "issueCertificate",
+            certNo: certNo,
+            issueDate: issueDate,
+            studentId: id,
+            name: name,
+            course: course,
+            level: level,
+            grade: grade
+          })
+        });
+      } catch (e) {}
+      showLoader(false);
+
+      document.getElementById("certificatePreview").innerHTML = `
+        <div class="cert-box" id="printableCertificate">
+          <div class="cert-top-tag">${sub}</div>
+          <div class="cert-title">Certificate of Completion</div>
+          <div class="cert-subtitle">This is to certify that</div>
+          <div class="cert-student-name">${name}</div>
+          <div class="cert-body-text">
+            (Student ID: <strong>${id}</strong>) has successfully completed the training program in
+            <strong>${course}</strong> (${level}) with Grade <strong>${grade}</strong> at <strong>${brand}</strong>.
+          </div>
+          <div class="cert-meta">
+            <span>Cert No: <strong>${certNo}</strong></span>
+            <span>Date: <strong>${issueDate}</strong></span>
+            <span>Authorized Signatory</span>
+          </div>
+        </div>
+        <button class="btn btn-warning" onclick="downloadCertificatePDF('${certNo}')">📄 সার্টিফিকেট PDF ডাউনলোড</button>
+        <button class="btn" onclick="printCertificate('${certNo}')">🖨️ সার্টিফিকেট Print / Save PDF</button>
+      `;
+    }
+
+    function downloadCertificatePDF(certNo) {
+      const el = document.getElementById("printableCertificate");
+      if (!el) return alert("আগে সার্টিফিকেট তৈরি করুন!");
+
+      const opt = {
+        margin: 10,
+        filename: `${certNo}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#fffdf7" },
+        jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
+      };
+
+      html2pdf().set(opt).from(el).save();
+    }
+
+    function printCertificate(certNo) {
+      const el = document.getElementById("printableCertificate");
+      if (!el) return alert("আগে সার্টিফিকেট তৈরি করুন!");
+
+      const win = window.open("", "_blank", "width=760,height=520");
+      if (!win) return alert("Popup block করা আছে, অনুগ্রহ করে allow করুন।");
+      win.document.write(
+        "<!DOCTYPE html><html><head><title>" + certNo + "</title><style>" +
+        "body{font-family:Arial,sans-serif;padding:24px;background:#fff;color:#0f172a;}" +
+        ".cert-box{background:#fffdf7;border:6px double #0284c7;border-radius:12px;padding:28px;text-align:center;max-width:680px;margin:auto;}" +
+        ".cert-top-tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#0369a1;font-weight:700;}" +
+        ".cert-title{font-size:26px;font-weight:800;margin:8px 0;text-transform:uppercase;}" +
+        ".cert-student-name{font-size:24px;font-weight:800;color:#0284c7;border-bottom:2px solid #cbd5e1;display:inline-block;padding:4px 20px;margin:10px 0;}" +
+        ".cert-body-text{font-size:14px;line-height:1.7;margin:12px 0 18px;}" +
+        ".cert-meta{display:flex;justify-content:space-between;font-size:12px;color:#475569;border-top:1px dashed #cbd5e1;padding-top:12px;}" +
+        "</style></head><body>" + el.outerHTML + "</body></html>"
+      );
+      win.document.close();
+      win.focus();
+      setTimeout(function() { win.print(); }, 300);
+    }
+
+    function downloadReceiptPDF(receiptNo) {
+      const el = document.getElementById("printableReceipt");
+      if (!el) return alert("আগে রসিদ তৈরি করুন!");
+
+      const opt = {
+        margin: 10,
+        filename: `${receiptNo}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+
+      html2pdf().set(opt).from(el).save();
+    }
+
+    function printReceipt(receiptNo) {
+      const el = document.getElementById("printableReceipt");
+      if (!el) return alert("আগে রসিদ তৈরি করুন!");
+
+      const win = window.open("", "_blank", "width=420,height=650");
+      if (!win) return alert("Popup block করা আছে, অনুগ্রহ করে allow করুন।");
+      win.document.write(
+        "<!DOCTYPE html><html><head><title>" + receiptNo + "</title><style>" +
+        "body{font-family:Arial,sans-serif;padding:20px;background:#fff;color:#0f172a;}" +
+        ".receipt-box{border:2px solid #0284c7;border-radius:10px;padding:16px;max-width:360px;margin:auto;}" +
+        ".receipt-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #cbd5e1;font-size:13px;}" +
+        "</style></head><body>" + el.outerHTML + "</body></html>"
+      );
+      win.document.close();
+      win.focus();
+      setTimeout(function() { win.print(); }, 300);
+    }
+
+    loadBranding();
+    checkSession();
+  </script>
+</body>
+</html>
