@@ -35,7 +35,7 @@
       width: 100%;
       max-width: 380px;
       background: var(--card);
-      padding: 24px;
+      padding: 26px 22px;
       border-radius: 16px;
       border: 1px solid #334155;
       box-shadow: 0 12px 30px rgba(0,0,0,0.45);
@@ -43,6 +43,18 @@
     }
     .login-box h1 { font-size: 22px; color: #38bdf8; margin-bottom: 4px; }
     .login-box p { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+    .pin-row { position: relative; display: flex; align-items: center; }
+    .pin-row input { padding-right: 44px; }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
 
     #appShell { display: none; }
 
@@ -198,173 +210,4 @@
       background: none; border: none; color: var(--muted); font-size: 10px;
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
-    nav button.active { color: #38bdf8; font-weight: 600; }
-    nav button span { font-size: 18px; }
-
-    #loader {
-      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85);
-      z-index: 999; justify-content: center; align-items: center; flex-direction: column;
-    }
-    .spinner { width: 40px; height: 40px; border: 4px solid #334155; border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.8s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 500; padding: 20px; align-items: center; justify-content: center; }
-    .modal.open { display: flex; }
-
-    @media print {
-      header, nav, .btn, #loader, .modal, #loginScreen { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .section:not(.active) { display: none !important; }
-    }
-  </style>
-</head>
-<body>
-
-  <div id="loginScreen">
-    <div class="login-box">
-      <h1 id="loginBrandTitle">IQVEDA INDIA</h1>
-      <p>Institute Management Login</p>
-      <label style="text-align:left;">Admin / Staff PIN</label>
-      <input type="password" id="loginPinInput" placeholder="PIN লিখুন (Default: 1234)" onkeydown="if(event.key==='Enter') handleLogin()" />
-      <button class="btn" onclick="handleLogin()">🔐 Login করুন</button>
-    </div>
-  </div>
-
-  <div id="appShell">
-    <header>
-      <div>
-        <h1 id="brandTitle">IQVEDA INDIA</h1>
-        <p id="brandSub">Bansberia, Hooghly</p>
-      </div>
-      <div>
-        <button class="icon-btn" onclick="loadAllData()" title="Refresh">🔄</button>
-        <button class="icon-btn" onclick="openSettings()" title="Branding">⚙️</button>
-        <button class="icon-btn" onclick="logoutApp()" title="Logout">🚪</button>
-      </div>
-    </header>
-
-    <div class="container">
-      <div id="sec-dash" class="section active">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span>মোট স্টুডেন্ট</span>
-            <h3 id="statStudents">0</h3>
-          </div>
-          <div class="stat-card" style="border-color: var(--success);">
-            <span>মোট ফি কালেকশন</span>
-            <h3 id="statFees" style="color: var(--success);">₹0</h3>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>📢 এই মাসের বকেয়া ফি (Due Reminder)</h2>
-          <div id="dueList"><p style="color:var(--muted); font-size:13px;">লোড হচ্ছে...</p></div>
-        </div>
-
-        <div class="card">
-          <h2>📋 সাম্প্রতিক হাজিরা (Attendance)</h2>
-          <div id="recentAtt"><p style="color:var(--muted); font-size:13px;">কোনো ডেটা নেই</p></div>
-        </div>
-      </div>
-
-      <div id="sec-admission" class="section">
-        <div class="card">
-          <h2>➕ নতুন স্টুডেন্ট ভর্তি</h2>
-          <label>স্টুডেন্টের নাম *</label>
-          <input type="text" id="stuName" placeholder="যেমন: ARNAB DAS" />
-          <label>মোবাইল নম্বর (WhatsApp) *</label>
-          <input type="tel" id="stuPhone" placeholder="যেমন: 9876543210" />
-          <label>কোর্স *</label>
-          <select id="stuCourse">
-            <option value="ABACUS">ABACUS</option>
-            <option value="VEDIC MATH">VEDIC MATH</option>
-            <option value="ROBOTICS">ROBOTICS</option>
-            <option value="PHONICS">PHONICS</option>
-            <option value="COMPUTER BASIC">COMPUTER BASIC</option>
-            <option value="CODING / PYTHON">CODING / PYTHON</option>
-          </select>
-          <label>লেভেল (Level)</label>
-          <input type="number" id="stuLevel" value="1" />
-          <label>মাসিক ফি (₹) *</label>
-          <input type="number" id="stuFee" value="400" />
-          <label>রেফারাল কোড (যদি থাকে)</label>
-          <input type="text" id="stuRef" placeholder="যেমন: ARN101" />
-
-          <label>স্টুডেন্টের ছবি (Camera / Gallery)</label>
-          <input type="file" id="stuPhotoInput" accept="image/*" capture="environment" onchange="handleStudentPhoto(event)" />
-          <div class="photo-preview-wrap">
-            <div class="photo-preview-box" id="stuPhotoPreview">No Photo</div>
-            <div style="font-size:11px; color:var(--muted);">
-              ছবি সিলেক্ট করলে অটোমেটিক রিসাইজ হয়ে সেভ হবে।
-            </div>
-          </div>
-
-          <button class="btn" onclick="registerStudent()">ভর্তি সম্পন্ন করুন</button>
-        </div>
-
-        <div class="card">
-          <h2>🪪 ডিজিটাল QR ID কার্ড জেনারেটর</h2>
-          <label>স্টুডেন্ট সিলেক্ট করুন</label>
-          <select id="qrStudentSelect" onchange="generateIDCard()"></select>
-          <div id="idCardContainer"></div>
-        </div>
-      </div>
-
-      <div id="sec-scan" class="section">
-        <div class="card">
-          <h2>📷 QR কোড স্ক্যান করে হাজিরা নিন</h2>
-          <div id="reader" style="width: 100%; border-radius: 10px; overflow: hidden;"></div>
-          <button class="btn" id="startScanBtn" onclick="startScanner()">ক্যামেরা চালু করুন</button>
-          <button class="btn btn-warning" id="stopScanBtn" onclick="stopScanner()" style="display:none;">ক্যামেরা বন্ধ করুন</button>
-
-          <hr style="border-color:#334155; margin: 16px 0;">
-          <label>অথবা ম্যানুয়ালি Student ID লিখুন:</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="manualId" placeholder="যেমন: IQ022601" />
-            <button class="btn btn-success" style="width:auto; margin-top:0;" onclick="submitAttendance(document.getElementById('manualId').value)">Present</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="sec-fee" class="section">
-        <div class="card">
-          <h2>💳 ফি জমা ও ডিজিটাল রসিদ</h2>
-          <label>স্টুডেন্ট সিলেক্ট করুন *</label>
-          <select id="feeStudentSelect" onchange="fillStudentFee()"></select>
-
-          <label>কোন মাসের ফি *</label>
-          <select id="feeMonth" onchange="renderUI()">
-            <option>January 2026</option><option>February 2026</option><option>March 2026</option>
-            <option>April 2026</option><option>May 2026</option><option>June 2026</option>
-            <option>July 2026</option><option>August 2026</option><option>September 2026</option>
-            <option>October 2026</option><option>November 2026</option><option selected>December 2026</option>
-          </select>
-
-          <label>মাসিক ফি (₹)</label>
-          <input type="number" id="feeAmount" value="400" />
-
-          <label>লেট ফাইন / জরিমানা (₹)</label>
-          <input type="number" id="feeFine" value="0" />
-
-          <label>রেফারাল ডিসকাউন্ট (₹) <span id="availBonus" style="color:#10b981;"></span></label>
-          <input type="number" id="feeDiscount" value="0" />
-
-          <button class="btn btn-success" onclick="collectFee()">ফি জমা নিন ও রসিদ তৈরি করুন</button>
-        </div>
-
-        <div id="receiptPreview"></div>
-      </div>
-
-      <div id="sec-cert" class="section">
-        <div class="card">
-          <h2>🎓 সার্টিফিকেট তৈরি করুন</h2>
-          <label>স্টুডেন্ট সিলেক্ট করুন *</label>
-          <select id="certStudentSelect" onchange="fillCertificateStudent()"></select>
-
-          <label>কোর্সের নাম</label>
-          <input type="text" id="certCourseInput" placeholder="যেমন: ABACUS" />
-
-          <label>লেভেল / গ্রেড</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <input type="text" id="certLevelInput" value="Level 1" placeholder="Level" />
-            <input type="text" id="certGradeInput" value="A+" placeholder="
+    nav button.active { color: #38bdf8; font-weight: 60
