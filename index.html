@@ -464,8 +464,8 @@
       <h2>Change Student & Topic Details</h2>
 
       <div class="form-group">
-        <label for="backTargetUrl">Dashboard / Back Page URL (Optional)</label>
-        <input type="text" id="backTargetUrl" placeholder="Paste dashboard link if history is empty" value="" />
+        <label for="backTargetUrl">Dashboard / Back Page URL</label>
+        <input type="text" id="backTargetUrl" value="https://script.google.com/macros/s/AKfycbze2ayTySop9THQpapM87T14BGl4ZwGe7NT5PykLh2V-g0ZP44xVtx3shL-5CV3kWI05A/exec" />
       </div>
 
       <div class="form-group">
@@ -749,8 +749,9 @@
 
   <script>
     (function () {
-      const STORE_KEY = "iqveda_a4_certs_sheet_v4";
-      const BACK_URL_KEY = "iqveda_back_target_url";
+      const STORE_KEY = "iqveda_a4_certs_sheet_v5";
+      const BACK_URL_KEY = "iqveda_back_target_url_v5";
+      const DEFAULT_BACK_URL = "https://script.google.com/macros/s/AKfycbze2ayTySop9THQpapM87T14BGl4ZwGe7NT5PykLh2V-g0ZP44xVtx3shL-5CV3kWI05A/exec";
       const PARAM_KEY = "id";
       let uploadedPhoto = "";
 
@@ -792,8 +793,12 @@
 
       try {
         const savedBack = localStorage.getItem(BACK_URL_KEY);
-        if (savedBack && ui.backTargetUrl) ui.backTargetUrl.value = savedBack;
-      } catch (e) {}
+        if (ui.backTargetUrl) {
+          ui.backTargetUrl.value = savedBack || DEFAULT_BACK_URL;
+        }
+      } catch (e) {
+        if (ui.backTargetUrl) ui.backTargetUrl.value = DEFAULT_BACK_URL;
+      }
 
       if (ui.backTargetUrl) {
         ui.backTargetUrl.addEventListener("input", function () {
@@ -805,25 +810,13 @@
 
       if (ui.backBtn) {
         ui.backBtn.addEventListener("click", function () {
-          const customUrl = ui.backTargetUrl && ui.backTargetUrl.value.trim();
-          if (customUrl) {
-            window.location.href = customUrl;
-            return;
-          }
+          const targetUrl = (ui.backTargetUrl && ui.backTargetUrl.value.trim()) || DEFAULT_BACK_URL;
           if (window.opener && !window.opener.closed) {
             window.opener.focus();
             window.close();
             return;
           }
-          if (window.history.length > 1) {
-            window.history.back();
-            return;
-          }
-          if (document.referrer) {
-            window.location.href = document.referrer;
-            return;
-          }
-          alert("Please paste your Dashboard/Previous URL in the 'Dashboard / Back Page URL' box on the left, or switch to your previous browser tab.");
+          window.location.href = targetUrl;
         });
       }
 
@@ -834,8 +827,7 @@
       }
 
       function getQrTargetUrl() {
-        let base = (ui.appsScriptUrl && ui.appsScriptUrl.value.trim()) ||
-          "https://script.google.com/macros/s/AKfycbze2ayTySop9THQpapM87T14BGl4ZwGe7NT5PykLh2V-g0ZP44xVtx3shL-5CV3kWI05A/exec";
+        let base = (ui.appsScriptUrl && ui.appsScriptUrl.value.trim()) || DEFAULT_BACK_URL;
         base = base.replace(/\?=$/, "").replace(/\?=ID$/i, "");
         const idVal = encodeURIComponent((ui.certId && ui.certId.value.trim()) || "");
         const sep = base.includes("?") ? "&" : "?";
