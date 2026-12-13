@@ -170,7 +170,7 @@
         <label>মাসিক ফি (₹) *</label>
         <input type="number" id="stuFee" value="400" />
         <label>রেফারাল কোড (যদি থাকে)</label>
-        <input type="text" id="stuRef" placeholder="যেমন: IQ101" />
+        <input type="text" id="stuRef" placeholder="যেমন: ARN101" />
         <button class="btn" onclick="registerStudent()">ভর্তি সম্পন্ন করুন</button>
       </div>
 
@@ -193,7 +193,7 @@
         <hr style="border-color:#334155; margin: 16px 0;">
         <label>অথবা ম্যানুয়ালি Student ID লিখুন:</label>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="manualId" placeholder="যেমন: IQ001" />
+          <input type="text" id="manualId" placeholder="যেমন: IQ022601" />
           <button class="btn btn-success" style="width:auto; margin-top:0;" onclick="submitAttendance(document.getElementById('manualId').value)">Present</button>
         </div>
       </div>
@@ -220,7 +220,7 @@
         <label>লেট ফাইন / জরিমানা (₹)</label>
         <input type="number" id="feeFine" value="0" />
 
-        <label>রেফারাল ডিসকাউন্ট (₹)</label>
+        <label>রেফারাল ডিসকাউন্ট (₹) <span id="availBonus" style="color:#10b981;"></span></label>
         <input type="number" id="feeDiscount" value="0" />
 
         <button class="btn btn-success" onclick="collectFee()">ফি জমা নিন ও রসিদ তৈরি করুন</button>
@@ -274,11 +274,12 @@
       return [];
     }
 
-    function getStuId(s) { return String(s.Student_ID || s["Student ID"] || s.studentId || "").trim(); }
-    function getStuName(s) { return String(s.Name || s.NAME || s.name || "").trim(); }
-    function getStuPhone(s) { return String(s.Phone || s.PHONE || s.phone || "").replace(/\D/g, ""); }
-    function getStuCourse(s) { return String(s.Course || s.COURSE || s.course || "General").trim(); }
+    function getStuId(s) { return String(s["Student ID"] || s.Student_ID || s.studentId || "").trim(); }
+    function getStuName(s) { return String(s.NAME || s.Name || s.name || "").trim(); }
+    function getStuPhone(s) { return String(s.PHONE || s.Phone || s.phone || "").replace(/\D/g, ""); }
+    function getStuCourse(s) { return String(s.COURSE || s.Course || s.course || "General").trim(); }
     function getStuFee(s) { return Number(s.Monthly_Fee || s["Monthly Fee"] || s.Fee || 400) || 0; }
+    function getStuBonus(s) { return Number(s.Discount_Balance || s.discountBalance || 0) || 0; }
 
     function loadBranding() {
       const name = localStorage.getItem("brandName") || "IQVEDA INDIA";
@@ -362,7 +363,10 @@
       });
 
       if (prevQr) qrSel.value = prevQr;
-      if (prevFee) feeSel.value = prevFee;
+      if (prevFee) {
+        feeSel.value = prevFee;
+        fillStudentFee();
+      }
 
       const currentMonth = document.getElementById("feeMonth").value;
       const paidIds = feesData
@@ -414,15 +418,11 @@
       const name = document.getElementById("stuName").value.trim();
       const phone = document.getElementById("stuPhone").value.trim();
       const course = document.getElementById("stuCourse").value;
-      const level = document.getElementById("stuLevel").value;
+      const level = Number(document.getElementById("stuLevel").value) || 1;
       const monthlyFee = Number(document.getElementById("stuFee").value) || 0;
       const referredBy = document.getElementById("stuRef").value.trim();
 
       if (!name || !phone) return alert("স্টুডেন্টের নাম এবং ফোন নম্বর অবশ্যই দিন!");
-
-      const newId = "IQ" + String(studentsData.length + 1).padStart(3, "0");
-      const refCode = "REF" + Math.floor(1000 + Math.random() * 9000);
-      const joinDate = new Date().toISOString().slice(0, 10);
 
       showLoader(true);
       try {
@@ -432,22 +432,23 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "addStudent",
-            Student_ID: newId,
-            Name: name,
-            Phone: phone,
-            Course: `${course} (L${level})`,
-            Monthly_Fee: monthlyFee,
-            Join_Date: joinDate,
-            Referral_Code: refCode,
-            Referred_By: referredBy
+            name: name,
+            phone: phone,
+            course: course,
+            level: level,
+            monthlyFee: monthlyFee,
+            referredBy: referredBy
           })
         });
 
-        alert(`✅ ভর্তি তথ্য পাঠানো হয়েছে!\nStudent ID: ${newId}\nReferral Code: ${refCode}`);
+        alert("✅ ভর্তি তথ্য পাঠানো হয়েছে! ১-২ সেকেন্ড পর ডেটা রিফ্রেশ হবে।");
         document.getElementById("stuName").value = "";
         document.getElementById("stuPhone").value = "";
         document.getElementById("stuRef").value = "";
-        await loadAllData();
+
+        setTimeout(() => {
+          loadAllData();
+        }, 1500);
       } catch (e) {
         alert("ভর্তি সেভ করতে সমস্যা হয়েছে!");
       }
@@ -512,12 +513,6 @@
       const stuId = String(rawId || "").trim();
       if (!stuId) return alert("Student ID দিন!");
 
-      const stu = studentsData.find(s => getStuId(s).toLowerCase() === stuId.toLowerCase());
-      const stuName = stu ? getStuName(stu) : stuId;
-      const now = new Date();
-      const dateStr = now.toISOString().slice(0, 10);
-      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
       showLoader(true);
       try {
         await fetch(API_URL, {
@@ -525,17 +520,17 @@
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            action: "addAttendance",
-            Date: dateStr,
-            Time: timeStr,
-            Student_ID: stu ? getStuId(stu) : stuId,
-            Name: stuName,
-            Status: "Present"
+            action: "markAttendance",
+            studentId: stuId
           })
         });
-        alert(`✅ হাজিরা রেকর্ড হয়েছে: ${stuName} (${stu ? getStuId(stu) : stuId})`);
+
+        alert(`✅ হাজিরা পাঠানো হয়েছে: ${stuId}`);
         document.getElementById("manualId").value = "";
-        await loadAllData();
+
+        setTimeout(() => {
+          loadAllData();
+        }, 1500);
       } catch (e) {
         alert("হাজিরা সেভ করতে সমস্যা হয়েছে!");
       }
@@ -547,6 +542,10 @@
       const stu = studentsData.find(s => getStuId(s) === id);
       if (stu) {
         document.getElementById("feeAmount").value = getStuFee(stu);
+        const bonus = getStuBonus(stu);
+        document.getElementById("availBonus").innerText = bonus > 0 ? `(Available Bonus: ₹${bonus})` : "";
+      } else {
+        document.getElementById("availBonus").innerText = "";
       }
     }
 
@@ -561,8 +560,8 @@
       const fine = Number(document.getElementById("feeFine").value) || 0;
       const discount = Number(document.getElementById("feeDiscount").value) || 0;
       const totalPaid = Math.max(0, amount + fine - discount);
-      const receiptNo = "RCP-" + Date.now().toString().slice(-6);
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const receiptNo = "REC-" + Math.floor(100000 + Math.random() * 900000);
+      const dateStr = new Date().toLocaleDateString("en-GB");
       const brand = document.getElementById("brandTitle").innerText;
 
       showLoader(true);
@@ -573,21 +572,18 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "addFee",
-            Receipt_No: receiptNo,
-            Date: dateStr,
-            Student_ID: id,
-            Name: name,
-            Month: month,
-            Amount: amount,
-            Late_Fine: fine,
-            Discount: discount,
-            Total_Paid: totalPaid
+            studentId: id,
+            name: name,
+            month: month,
+            amount: amount,
+            lateFine: fine,
+            discount: discount
           })
         });
 
         document.getElementById("receiptPreview").innerHTML = `
           <div class="receipt-box" id="printableReceipt">
-            <h3 style="color:var(--primary);">${brand}</h3>
+            <h3 style="color:#0284c7;">${brand}</h3>
             <p style="font-size:11px; color:#64748b; margin-bottom:10px;">DIGITAL FEE RECEIPT</p>
             <div class="receipt-row"><span>Receipt No</span><strong>${receiptNo}</strong></div>
             <div class="receipt-row"><span>Date</span><span>${dateStr}</span></div>
@@ -604,7 +600,9 @@
           <button class="btn" onclick="printReceipt('${receiptNo}')">🖨️ Print / Save PDF</button>
         `;
 
-        await loadAllData();
+        setTimeout(() => {
+          loadAllData();
+        }, 1500);
       } catch (e) {
         alert("ফি সেভ করতে সমস্যা হয়েছে!");
       }
