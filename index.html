@@ -18,9 +18,7 @@
       --text: #111827;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -61,42 +59,14 @@
       cursor: pointer;
     }
 
-    button:hover {
-      opacity: 0.92;
-    }
+    button:hover { opacity: 0.92; }
 
-    .btn-back {
-      background: #334155;
-      color: #ffffff;
-      border: 1px solid #94a3b8;
-    }
-
-    .btn-save {
-      background: #15803d;
-      color: #ffffff;
-    }
-
-    .btn-png {
-      background: #1d4ed8;
-      color: #ffffff;
-    }
-
-    .btn-print {
-      background: #d97706;
-      color: #ffffff;
-    }
-
-    .btn-reset {
-      background: #475569;
-      color: #ffffff;
-    }
-
-    .btn-del {
-      background: #dc2626;
-      color: #ffffff;
-      padding: 4px 9px;
-      font-size: 11.5px;
-    }
+    .btn-back { background: #334155; color: #fff; border: 1px solid #94a3b8; }
+    .btn-save { background: #15803d; color: #fff; }
+    .btn-png { background: #1d4ed8; color: #fff; }
+    .btn-print { background: #d97706; color: #fff; }
+    .btn-reset { background: #475569; color: #fff; }
+    .btn-del { background: #dc2626; color: #fff; padding: 4px 9px; font-size: 11.5px; }
 
     .workspace {
       display: grid;
@@ -124,15 +94,8 @@
       border-bottom: 1px solid #e2e8f0;
     }
 
-    .form-group {
-      margin-bottom: 10px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .form-group { margin-bottom: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     label {
       display: block;
@@ -142,9 +105,7 @@
       color: #334155;
     }
 
-    input,
-    select,
-    textarea {
+    input, select, textarea {
       width: 100%;
       padding: 7px 9px;
       border: 1px solid #cbd5e1;
@@ -183,16 +144,8 @@
       font-size: 12px;
     }
 
-    .student-meta {
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .student-meta strong {
-      display: block;
-      font-size: 13px;
-      color: #0f172a;
-    }
+    .student-meta { cursor: pointer; flex: 1; }
+    .student-meta strong { display: block; font-size: 13px; color: #0f172a; }
 
     .preview-wrap {
       display: flex;
@@ -293,13 +246,822 @@
       margin-right: 6px;
     }
 
-    .brand-wordmark {
-      line-height: 1;
-      text-align: left;
-    }
+    .brand-wordmark { line-height: 1; text-align: left; }
 
     .brand-wordmark .b-main {
       font-family: "Arial Narrow", "Impact", sans-serif;
       font-size: 28px;
       font-weight: 700;
-      color: #6f25
+      color: #6f2525;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-wordmark .b-sub {
+      font-size: 14px;
+      color: #374151;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 185px;
+      gap: 20px;
+      align-items: start;
+      margin-top: 4px;
+    }
+
+    .statement-box {
+      font-family: "Segoe Script", "Comic Sans MS", cursive;
+      font-size: 20px;
+      line-height: 1.9;
+      color: #111827;
+      padding-left: 6px;
+    }
+
+    .dynamic-field {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      color: #1b2c59;
+      border-bottom: 1.5px dotted #4b5563;
+      padding: 0 8px;
+      margin: 0 2px;
+      display: inline-block;
+      min-width: 90px;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .photo-frame {
+      width: 112px;
+      height: 120px;
+      border: 1.5px solid #2b6cb0;
+      background: rgba(255, 255, 255, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 15px;
+      color: #374151;
+    }
+
+    .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+    .qr-wrap { background: #ffffff; padding: 3px; }
+
+    .qr-caption {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.22;
+      color: #111827;
+      letter-spacing: 0.2px;
+    }
+
+    .grade-matrix {
+      width: 72%;
+      margin-top: 2px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      line-height: 1.22;
+      text-align: center;
+      color: #111827;
+    }
+
+    .grade-matrix th, .grade-matrix td { padding: 2px 5px; vertical-align: middle; }
+    .grade-matrix th { font-weight: 600; }
+
+    .grade-matrix td:first-child, .grade-matrix th:first-child {
+      text-align: left;
+      font-weight: 600;
+      padding-left: 0;
+    }
+
+    .grade-matrix .highlight-cell {
+      background: rgba(242, 183, 5, 0.28);
+      font-weight: 700;
+      border-radius: 3px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 20px;
+      align-items: end;
+      margin-top: 4px;
+    }
+
+    .topic-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .script-label {
+      font-family: "Segoe Script", "Comic Sans MS", cursive;
+      font-size: 19px;
+      color: #111827;
+      white-space: nowrap;
+    }
+
+    .topic-value {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      color: #1b2c59;
+      border-bottom: 1.5px dotted #4b5563;
+      padding: 0 10px;
+      min-width: 240px;
+      display: inline-block;
+    }
+
+    .perf-row { display: flex; align-items: flex-start; gap: 10px; }
+
+    .perf-desc {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.32;
+      color: #111827;
+    }
+
+    .authority-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .signature-svg { width: 170px; height: 46px; margin-bottom: 1px; }
+
+    .sig-caption {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .mini-brand { display: flex; align-items: center; gap: 6px; }
+
+    .mini-brand-text .m-main {
+      font-family: "Arial Narrow", sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #7b9bb8;
+      line-height: 1;
+    }
+
+    .mini-brand-text .m-sub {
+      font-size: 10.5px;
+      color: #7b9bb8;
+      line-height: 1.1;
+    }
+
+    .footer-bar {
+      border-top: 1px solid #9ca3af;
+      margin-top: 8px;
+      padding-top: 5px;
+      text-align: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: #111827;
+      letter-spacing: 0.3px;
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+      body { background: #ffffff; margin: 0; }
+      .topbar, .panel { display: none !important; }
+      .workspace { display: block; padding: 0; margin: 0; max-width: none; }
+      .preview-wrap { width: 297mm; height: 210mm; }
+      .cert-sheet { width: 297mm; height: 210mm; border-width: 4mm; padding: 2.5mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>IQVEDA INDIA — A4 Landscape Certificate Generator</h1>
+    <div class="toolbar">
+      <button class="btn-back" id="backBtn" type="button">← Back</button>
+      <button class="btn-save" id="saveStudentBtn" type="button">Save Student</button>
+      <button class="btn-png" id="downloadPngBtn" type="button">Download PNG (A4)</button>
+      <button class="btn-print" id="printBtn" type="button">Print / Save PDF (A4)</button>
+      <button class="btn-reset" id="resetBtn" type="button">Reset Blank</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="panel">
+      <h2>Change Student & Topic Details</h2>
+
+      <div class="form-group">
+        <label for="backTargetUrl">Dashboard / Back Page URL (Optional)</label>
+        <input type="text" id="backTargetUrl" placeholder="Paste dashboard link if history is empty" value="" />
+      </div>
+
+      <div class="form-group">
+        <label for="certId">Student ID / Certificate ID</label>
+        <input type="text" id="certId" placeholder="Enter ID from Sheet" value="" />
+      </div>
+
+      <div class="form-group">
+        <label for="studentName">Student Name</label>
+        <input type="text" id="studentName" placeholder="Enter student name" value="" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="relationType">Relation</label>
+          <select id="relationType">
+            <option value="Son/Daughter/Wife" selected>Son/Daughter/Wife</option>
+            <option value="Son of">Son of</option>
+            <option value="Daughter of">Daughter of</option>
+            <option value="Wife of">Wife of</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="guardianName">Guardian Name</label>
+          <input type="text" id="guardianName" placeholder="Enter guardian name" value="" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="courseName">Course Name</label>
+        <input type="text" id="courseName" placeholder="e.g. ABACUS / VEDIC MATH / COMPUTER / ROBOTICS / PHONICS" list="courseList" value="" />
+        <datalist id="courseList">
+          <option value="ABACUS LEVEL 1"></option>
+          <option value="ABACUS LEVEL 2"></option>
+          <option value="VEDIC MATH"></option>
+          <option value="COMPUTER TRAINING"></option>
+          <option value="ROBOTICS & ARDUINO"></option>
+          <option value="PHONICS"></option>
+        </datalist>
+      </div>
+
+      <div class="form-group">
+        <label for="topicCompleted">Topic Completed</label>
+        <input type="text" id="topicCompleted" placeholder="Enter topic completed" value="" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="sessionFrom">Session From</label>
+          <input type="text" id="sessionFrom" placeholder="DD/MM/YYYY" value="" />
+        </div>
+        <div class="form-group">
+          <label for="sessionTo">Session To</label>
+          <input type="text" id="sessionTo" placeholder="DD/MM/YYYY" value="" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="gradeSelect">Grade</label>
+          <select id="gradeSelect">
+            <option value="">-- Select Grade --</option>
+            <option value="O">O (90-100)</option>
+            <option value="A+">A+ (80-89)</option>
+            <option value="A">A (70-79)</option>
+            <option value="B+">B+ (60-69)</option>
+            <option value="B">B (50-59)</option>
+            <option value="C">C (40-49)</option>
+            <option value="D">D (30-39)</option>
+            <option value="F">F (Below 30)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="marksInput">Marks Obtained</label>
+          <input type="text" id="marksInput" placeholder="e.g. 92" value="" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="appsScriptUrl">Apps Script Web App URL</label>
+        <input type="text" id="appsScriptUrl" value="https://script.google.com/macros/s/AKfycbze2ayTySop9THQpapM87T14BGl4ZwGe7NT5PykLh2V-g0ZP44xVtx3shL-5CV3kWI05A/exec" />
+        <div class="qr-url-preview" id="qrLinkPreview"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="photoUpload">Student Photo</label>
+          <input type="file" id="photoUpload" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label for="perfInput">Performance Note</label>
+          <input type="text" id="perfInput" value="The student successfully completed the course with sincere dedication, regular participation, attentive learning, and commendable performance throughout the training." />
+        </div>
+      </div>
+
+      <div class="saved-box">
+        <label for="searchBox">Saved Students</label>
+        <input type="text" id="searchBox" placeholder="Search saved student..." style="margin-bottom: 8px;" />
+        <div id="savedList"></div>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="cert-sheet" id="certSheet">
+        <div class="cert-inner">
+          <svg class="skill-pattern-bg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+              <pattern id="iqvedaSkillPattern" width="210" height="92" patternUnits="userSpaceOnUse">
+                <circle cx="24" cy="22" r="5.5" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <path d="M15,36 Q24,29 33,36" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <circle cx="52" cy="25" r="7.5" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <circle cx="52" cy="25" r="3" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                <line x1="76" y1="38" x2="76" y2="14" stroke="#94a3b8" stroke-width="1.6"/>
+                <polyline points="71,19 76,13 81,19" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <circle cx="104" cy="25" r="8" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <circle cx="104" cy="25" r="3.2" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+                <circle cx="136" cy="22" r="5.5" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <path d="M127,36 Q136,29 145,36" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <circle cx="166" cy="25" r="7.5" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <line x1="190" y1="38" x2="190" y2="14" stroke="#94a3b8" stroke-width="1.6"/>
+                <polyline points="185,19 190,13 195,19" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+                <text x="6" y="56" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#94a3b8" letter-spacing="0.5">IQVEDA INDIA</text>
+                <text x="108" y="56" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#94a3b8" letter-spacing="0.5">IQVEDA INDIA</text>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#iqvedaSkillPattern)"/>
+          </svg>
+
+          <div class="center-watermark">
+            <div class="wm-title">IQVEDA INDIA</div>
+            <div class="wm-sub">Mind Meets Tech</div>
+          </div>
+
+          <div class="content-layer">
+            <div class="top-header">
+              <div class="cert-heading">CERTIFICATE OF COMPLETION</div>
+              <div class="brand-top-right">
+                <svg width="78" height="68" viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="65,8 118,28 65,48 12,28" fill="#6f2525"/>
+                  <path d="M36,38 L36,56 Q65,68 94,56 L94,38" fill="none" stroke="#6f2525" stroke-width="4.5"/>
+                  <line x1="106" y1="32" x2="106" y2="55" stroke="#6f2525" stroke-width="3"/>
+                  <path d="M16,96 Q38,76 65,88 Q92,76 114,96" fill="none" stroke="#6f2525" stroke-width="4"/>
+                  <path d="M24,99 Q42,84 65,93 Q88,84 106,99" fill="none" stroke="#6f2525" stroke-width="2.5"/>
+                  <circle cx="38" cy="74" r="4.5" fill="#6f2525"/>
+                  <path d="M30,85 Q38,79 46,85" fill="none" stroke="#6f2525" stroke-width="2.5"/>
+                  <circle cx="65" cy="68" r="5" fill="#6f2525"/>
+                  <path d="M55,81 Q65,74 75,81" fill="none" stroke="#6f2525" stroke-width="2.8"/>
+                  <circle cx="92" cy="74" r="4.5" fill="#6f2525"/>
+                  <path d="M84,85 Q92,79 100,85" fill="none" stroke="#6f2525" stroke-width="2.5"/>
+                </svg>
+                <div class="brand-wordmark">
+                  <div class="b-main">IQVEDA INDIA</div>
+                  <div class="b-sub">Mind Meets Tech</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="main-grid">
+              <div class="statement-box">
+                This is certified that
+                <span class="dynamic-field" id="dispName">........................................</span>
+                <span id="dispRelation">Son/Daughter/Wife</span><br />
+                of
+                <span class="dynamic-field" id="dispGuardian" style="min-width: 250px;">...................................................</span>
+                completed the course<br />
+                <span class="dynamic-field" id="dispCourse" style="min-width: 210px;">.....................................</span>
+                successfully on the session from
+                <span class="dynamic-field" id="dispFrom" style="min-width: 95px;">..........</span><br />
+                <span class="dynamic-field" id="dispTo" style="min-width: 105px; display:none;"></span>
+                <span id="dispToDots">...............</span>
+                to
+                <span id="dispToRightDots">...............</span>
+                and he/she was examined by the Examining Board and<br />
+                found proficient to receive this grade
+                <span class="dynamic-field" id="dispGrade" style="min-width: 75px;">............</span>
+                and marks obtained
+                <span class="dynamic-field" id="dispMarks" style="min-width: 110px;">................</span>
+              </div>
+
+              <div class="right-panel">
+                <div class="photo-frame" id="photoFrame">IMAGE</div>
+                <div class="qr-wrap" id="qrCanvas"></div>
+                <div class="qr-caption">SCAN QR CODE TO VERIFY<br />CERTIFICATE</div>
+              </div>
+            </div>
+
+            <table class="grade-matrix" id="gradeMatrix">
+              <thead>
+                <tr>
+                  <th>Marks Range (%)</th>
+                  <th data-grade="O">90-100</th>
+                  <th data-grade="A+">80-89</th>
+                  <th data-grade="A">70-79</th>
+                  <th data-grade="B+">60-69</th>
+                  <th data-grade="B">50-59</th>
+                  <th data-grade="C">40-49</th>
+                  <th data-grade="D">30-39</th>
+                  <th data-grade="F">Below 30</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Grade</td>
+                  <td data-grade="O">O</td>
+                  <td data-grade="A+">A+</td>
+                  <td data-grade="A">A</td>
+                  <td data-grade="B+">B+</td>
+                  <td data-grade="B">B</td>
+                  <td data-grade="C">C</td>
+                  <td data-grade="D">D</td>
+                  <td data-grade="F">F</td>
+                </tr>
+                <tr>
+                  <td>Performance</td>
+                  <td data-grade="O">Outstanding</td>
+                  <td data-grade="A+">Excellent</td>
+                  <td data-grade="A">Very<br />Good</td>
+                  <td data-grade="B+">Good</td>
+                  <td data-grade="B">Above<br />Average</td>
+                  <td data-grade="C">Average</td>
+                  <td data-grade="D">Pass</td>
+                  <td data-grade="F">Fail</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="bottom-grid">
+              <div>
+                <div class="topic-row">
+                  <span class="script-label">Topic Completed:</span>
+                  <span class="topic-value" id="dispTopic">&nbsp;</span>
+                </div>
+                <div class="perf-row">
+                  <span class="script-label">Student Performance:</span>
+                  <span class="perf-desc" id="dispPerf">The student successfully completed the course with sincere dedication, regular participation, attentive learning, and commendable performance throughout the training.</span>
+                </div>
+              </div>
+
+              <div class="authority-box">
+                <svg class="signature-svg" viewBox="0 0 240 62" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M18,38 C16,20 34,10 42,16 C47,20 35,28 24,29 C38,29 52,32 46,41 C41,47 22,47 16,42" fill="none" stroke="#142352" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M54,37 C61,32 67,33 67,38 C67,42 57,43 55,39 C54,35 64,31 72,36" fill="none" stroke="#142352" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M77,33 C76,41 85,42 90,34 L91,41" fill="none" stroke="#142352" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M100,20 L98,42 M94,31 L106,31" fill="none" stroke="#142352" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M111,35 C115,32 120,34 119,39 C118,43 125,42 130,34 L126,56 C124,60 119,59 121,52 C123,45 134,37 142,35" fill="none" stroke="#142352" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M153,16 L149,43 M153,16 C168,14 173,26 154,31" fill="none" stroke="#142352" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M178,34 C172,33 167,39 170,42 C173,44 179,39 180,34 L181,42" fill="none" stroke="#142352" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M188,33 C187,41 195,42 200,34 L201,42" fill="none" stroke="#142352" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M210,16 L207,42" fill="none" stroke="#142352" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <div class="sig-caption">Director / Authority Signature</div>
+                <div class="mini-brand">
+                  <svg width="56" height="44" viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="65,8 118,28 65,48 12,28" fill="#7b9bb8"/>
+                    <path d="M36,38 L36,56 Q65,68 94,56 L94,38" fill="none" stroke="#7b9bb8" stroke-width="4.5"/>
+                    <path d="M16,96 Q38,76 65,88 Q92,76 114,96" fill="none" stroke="#7b9bb8" stroke-width="4"/>
+                    <path d="M24,99 Q42,84 65,93 Q88,84 106,99" fill="none" stroke="#7b9bb8" stroke-width="2.5"/>
+                    <circle cx="38" cy="74" r="4.5" fill="#7b9bb8"/>
+                    <path d="M30,85 Q38,79 46,85" fill="none" stroke="#7b9bb8" stroke-width="2.5"/>
+                    <circle cx="65" cy="68" r="5" fill="#7b9bb8"/>
+                    <path d="M55,81 Q65,74 75,81" fill="none" stroke="#7b9bb8" stroke-width="2.8"/>
+                    <circle cx="92" cy="74" r="4.5" fill="#7b9bb8"/>
+                    <path d="M84,85 Q92,79 100,85" fill="none" stroke="#7b9bb8" stroke-width="2.5"/>
+                  </svg>
+                  <div class="mini-brand-text">
+                    <div class="m-main">IQVEDA INDIA</div>
+                    <div class="m-sub">Mind Meets Tech</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="footer-bar">
+              IQVEDA INDIA PRIVATE LIMITED &nbsp;&nbsp; CIN – U85307WR2026PTC292435 &nbsp;&nbsp; H.O- BANSBERIA,HOOGHLY
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORE_KEY = "iqveda_a4_certs_sheet_v4";
+      const BACK_URL_KEY = "iqveda_back_target_url";
+      const PARAM_KEY = "id";
+      let uploadedPhoto = "";
+
+      const ui = {
+        backBtn: document.getElementById("backBtn"),
+        printBtn: document.getElementById("printBtn"),
+        backTargetUrl: document.getElementById("backTargetUrl"),
+        certId: document.getElementById("certId"),
+        studentName: document.getElementById("studentName"),
+        relationType: document.getElementById("relationType"),
+        guardianName: document.getElementById("guardianName"),
+        courseName: document.getElementById("courseName"),
+        topicCompleted: document.getElementById("topicCompleted"),
+        sessionFrom: document.getElementById("sessionFrom"),
+        sessionTo: document.getElementById("sessionTo"),
+        gradeSelect: document.getElementById("gradeSelect"),
+        marksInput: document.getElementById("marksInput"),
+        appsScriptUrl: document.getElementById("appsScriptUrl"),
+        qrLinkPreview: document.getElementById("qrLinkPreview"),
+        photoUpload: document.getElementById("photoUpload"),
+        perfInput: document.getElementById("perfInput"),
+        searchBox: document.getElementById("searchBox"),
+        savedList: document.getElementById("savedList"),
+        photoFrame: document.getElementById("photoFrame"),
+        qrCanvas: document.getElementById("qrCanvas"),
+        dispName: document.getElementById("dispName"),
+        dispRelation: document.getElementById("dispRelation"),
+        dispGuardian: document.getElementById("dispGuardian"),
+        dispCourse: document.getElementById("dispCourse"),
+        dispFrom: document.getElementById("dispFrom"),
+        dispTo: document.getElementById("dispTo"),
+        dispToDots: document.getElementById("dispToDots"),
+        dispToRightDots: document.getElementById("dispToRightDots"),
+        dispGrade: document.getElementById("dispGrade"),
+        dispMarks: document.getElementById("dispMarks"),
+        dispTopic: document.getElementById("dispTopic"),
+        dispPerf: document.getElementById("dispPerf")
+      };
+
+      try {
+        const savedBack = localStorage.getItem(BACK_URL_KEY);
+        if (savedBack && ui.backTargetUrl) ui.backTargetUrl.value = savedBack;
+      } catch (e) {}
+
+      if (ui.backTargetUrl) {
+        ui.backTargetUrl.addEventListener("input", function () {
+          try {
+            localStorage.setItem(BACK_URL_KEY, ui.backTargetUrl.value.trim());
+          } catch (e) {}
+        });
+      }
+
+      if (ui.backBtn) {
+        ui.backBtn.addEventListener("click", function () {
+          const customUrl = ui.backTargetUrl && ui.backTargetUrl.value.trim();
+          if (customUrl) {
+            window.location.href = customUrl;
+            return;
+          }
+          if (window.opener && !window.opener.closed) {
+            window.opener.focus();
+            window.close();
+            return;
+          }
+          if (window.history.length > 1) {
+            window.history.back();
+            return;
+          }
+          if (document.referrer) {
+            window.location.href = document.referrer;
+            return;
+          }
+          alert("Please paste your Dashboard/Previous URL in the 'Dashboard / Back Page URL' box on the left, or switch to your previous browser tab.");
+        });
+      }
+
+      if (ui.printBtn) {
+        ui.printBtn.addEventListener("click", function () {
+          window.print();
+        });
+      }
+
+      function getQrTargetUrl() {
+        let base = (ui.appsScriptUrl && ui.appsScriptUrl.value.trim()) ||
+          "https://script.google.com/macros/s/AKfycbze2ayTySop9THQpapM87T14BGl4ZwGe7NT5PykLh2V-g0ZP44xVtx3shL-5CV3kWI05A/exec";
+        base = base.replace(/\?=$/, "").replace(/\?=ID$/i, "");
+        const idVal = encodeURIComponent((ui.certId && ui.certId.value.trim()) || "");
+        const sep = base.includes("?") ? "&" : "?";
+        return `${base}${sep}${PARAM_KEY}=${idVal}`;
+      }
+
+      function drawQr(urlText) {
+        if (!ui.qrCanvas || typeof QRCode === "undefined") return;
+        ui.qrCanvas.innerHTML = "";
+        new QRCode(ui.qrCanvas, {
+          text: urlText,
+          width: 112,
+          height: 112,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      function drawPhoto() {
+        if (!ui.photoFrame) return;
+        if (uploadedPhoto) {
+          ui.photoFrame.innerHTML = `<img src="${uploadedPhoto}" alt="Student" />`;
+        } else {
+          ui.photoFrame.innerHTML = "IMAGE";
+        }
+      }
+
+      function markGrade(grade) {
+        document.querySelectorAll("#gradeMatrix [data-grade]").forEach(function (el) {
+          el.classList.toggle("highlight-cell", Boolean(grade && el.getAttribute("data-grade") === grade));
+        });
+      }
+
+      function refreshCert() {
+        const name = ui.studentName.value.trim();
+        const guardian = ui.guardianName.value.trim();
+        const course = ui.courseName.value.trim();
+        const fromDt = ui.sessionFrom.value.trim();
+        const toDt = ui.sessionTo.value.trim();
+        const grade = ui.gradeSelect.value;
+        const marks = ui.marksInput.value.trim();
+        const topic = ui.topicCompleted.value.trim();
+
+        ui.dispName.textContent = name || "........................................";
+        ui.dispRelation.textContent = ui.relationType.value;
+        ui.dispGuardian.textContent = guardian || "...................................................";
+        ui.dispCourse.textContent = course || ".....................................";
+        ui.dispFrom.textContent = fromDt || "..........";
+
+        if (toDt) {
+          ui.dispTo.style.display = "inline-block";
+          ui.dispTo.textContent = toDt;
+          ui.dispToDots.style.display = "none";
+          ui.dispToRightDots.textContent = "...............";
+        } else {
+          ui.dispTo.style.display = "none";
+          ui.dispToDots.style.display = "inline";
+          ui.dispToRightDots.textContent = "...............";
+        }
+
+        ui.dispGrade.textContent = grade || "............";
+        ui.dispMarks.textContent = marks || "................";
+        ui.dispTopic.innerHTML = topic || (course ? course : "&nbsp;");
+        ui.dispPerf.textContent = ui.perfInput.value.trim() ||
+          "The student successfully completed the course with sincere dedication, regular participation, attentive learning, and commendable performance throughout the training.";
+
+        markGrade(grade);
+
+        const qrUrl = getQrTargetUrl();
+        if (ui.qrLinkPreview) ui.qrLinkPreview.textContent = "QR Verify Link: " + qrUrl;
+        drawQr(qrUrl);
+      }
+
+      function readStore() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
+        catch (e) { return []; }
+      }
+
+      function writeStore(data) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+        catch (e) {}
+      }
+
+      function renderSavedList() {
+        if (!ui.savedList || !ui.searchBox) return;
+        const query = ui.searchBox.value.trim().toLowerCase();
+        const items = readStore().filter(function (item) {
+          return (
+            (item.studentName || "").toLowerCase().includes(query) ||
+            (item.topicCompleted || "").toLowerCase().includes(query) ||
+            (item.courseName || "").toLowerCase().includes(query) ||
+            (item.certId || "").toLowerCase().includes(query)
+          );
+        });
+
+        if (!items.length) {
+          ui.savedList.innerHTML = `<div style="font-size:12px;color:#64748b;">No saved student certificates.</div>`;
+          return;
+        }
+
+        ui.savedList.innerHTML = items.map(function (item) {
+          return `
+            <div class="student-item">
+              <div class="student-meta" onclick="loadSaved('${item.id}')">
+                <strong>${item.studentName}</strong>
+                <span>${item.certId ? item.certId + " • " : ""}${item.topicCompleted || item.courseName || "Certificate"}</span>
+              </div>
+              <button class="btn-del" type="button" onclick="removeSaved('${item.id}')">Delete</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      window.loadSaved = function (id) {
+        const target = readStore().find(function (x) { return x.id === id; });
+        if (!target) return;
+        ui.certId.value = target.certId || "";
+        ui.studentName.value = target.studentName || "";
+        ui.relationType.value = target.relationType || "Son/Daughter/Wife";
+        ui.guardianName.value = target.guardianName || "";
+        ui.courseName.value = target.courseName || "";
+        ui.topicCompleted.value = target.topicCompleted || "";
+        ui.sessionFrom.value = target.sessionFrom || "";
+        ui.sessionTo.value = target.sessionTo || "";
+        ui.gradeSelect.value = target.gradeSelect || "";
+        ui.marksInput.value = target.marksInput || "";
+        if (target.appsScriptUrl) ui.appsScriptUrl.value = target.appsScriptUrl;
+        ui.perfInput.value = target.perfInput || "";
+        uploadedPhoto = target.photo || "";
+        drawPhoto();
+        refreshCert();
+      };
+
+      window.removeSaved = function (id) {
+        writeStore(readStore().filter(function (x) { return x.id !== id; }));
+        renderSavedList();
+      };
+
+      document.getElementById("saveStudentBtn").addEventListener("click", function () {
+        const sName = ui.studentName.value.trim();
+        if (!sName) {
+          alert("Please enter Student Name first.");
+          return;
+        }
+        const list = readStore();
+        const idx = list.findIndex(function (x) {
+          return (x.studentName || "").toLowerCase() === sName.toLowerCase();
+        });
+        const entry = {
+          id: idx >= 0 ? list[idx].id : String(Date.now()),
+          certId: ui.certId.value.trim(),
+          studentName: sName,
+          relationType: ui.relationType.value,
+          guardianName: ui.guardianName.value.trim(),
+          courseName: ui.courseName.value.trim(),
+          topicCompleted: ui.topicCompleted.value.trim(),
+          sessionFrom: ui.sessionFrom.value.trim(),
+          sessionTo: ui.sessionTo.value.trim(),
+          gradeSelect: ui.gradeSelect.value,
+          marksInput: ui.marksInput.value.trim(),
+          appsScriptUrl: ui.appsScriptUrl.value.trim(),
+          perfInput: ui.perfInput.value.trim(),
+          photo: uploadedPhoto
+        };
+        if (idx >= 0) list[idx] = entry;
+        else list.unshift(entry);
+        writeStore(list);
+        renderSavedList();
+        alert("Saved certificate for " + sName);
+      });
+
+      ui.photoUpload.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          uploadedPhoto = reader.result;
+          drawPhoto();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("downloadPngBtn").addEventListener("click", async function () {
+        if (typeof html2canvas === "undefined") return;
+        const sheet = document.getElementById("certSheet");
+        const canvas = await html2canvas(sheet, { scale: 2, useCORS: true });
+        const link = document.createElement("a");
+        const fileName = (ui.studentName.value.trim() || "DEMO_CERTIFICATE").replace(/\s+/g, "_");
+        link.download = `${fileName}_A4_Landscape.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        ui.certId.value = "";
+        ui.studentName.value = "";
+        ui.relationType.value = "Son/Daughter/Wife";
+        ui.guardianName.value = "";
+        ui.courseName.value = "";
+        ui.topicCompleted.value = "";
+        ui.sessionFrom.value = "";
+        ui.sessionTo.value = "";
+        ui.gradeSelect.value = "";
+        ui.marksInput.value = "";
+        ui.perfInput.value =
+          "The student successfully completed the course with sincere dedication, regular participation, attentive learning, and commendable performance throughout the training.";
+        uploadedPhoto = "";
+        drawPhoto();
+        refreshCert();
+      });
+
+      [
+        ui.certId, ui.studentName, ui.relationType, ui.guardianName, ui.courseName,
+        ui.topicCompleted, ui.sessionFrom, ui.sessionTo, ui.gradeSelect,
+        ui.marksInput, ui.appsScriptUrl, ui.perfInput
+      ].forEach(function (el) {
+        if (!el) return;
+        el.addEventListener("input", refreshCert);
+        el.addEventListener("change", refreshCert);
+      });
+
+      if (ui.searchBox) ui.searchBox.addEventListener("input", renderSavedList);
+
+      drawPhoto();
+      refreshCert();
+      renderSavedList();
+    })();
+  </script>
+</body>
+</html>
