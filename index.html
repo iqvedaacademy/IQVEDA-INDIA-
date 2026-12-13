@@ -601,6 +601,7 @@
             </div>
           </div>
           <button class="btn btn-warning" onclick="downloadReceiptPDF('${receiptNo}')">📄 রসিদ PDF ডাউনলোড</button>
+          <button class="btn" onclick="printReceipt('${receiptNo}')">🖨️ Print / Save PDF</button>
         `;
 
         await loadAllData();
@@ -612,8 +613,48 @@
 
     function downloadReceiptPDF(receiptNo) {
       const el = document.getElementById("printableReceipt");
-      if (!el) return;
-      html2pdf().from(el).save(`${receiptNo}.pdf`);
+      if (!el) return alert("আগে রসিদ তৈরি করুন!");
+
+      const opt = {
+        margin: 10,
+        filename: `${receiptNo}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff"
+        },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+
+      html2pdf().set(opt).from(el).save();
+    }
+
+    function printReceipt(receiptNo) {
+      const el = document.getElementById("printableReceipt");
+      if (!el) return alert("আগে রসিদ তৈরি করুন!");
+
+      const win = window.open("", "_blank", "width=420,height=650");
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>${receiptNo}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 20px; background: #fff; color: #0f172a; }
+            .receipt-box { border: 2px solid #0284c7; border-radius: 10px; padding: 16px; max-width: 360px; margin: auto; }
+            .receipt-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #cbd5e1; font-size: 13px; }
+          </style>
+        </head>
+        <body>
+          ${el.outerHTML}
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     loadBranding();
